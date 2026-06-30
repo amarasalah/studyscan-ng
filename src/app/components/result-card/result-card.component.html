@@ -1,0 +1,310 @@
+<div class="w-full space-y-5 animate-fade-in-up">
+  <!-- Publication Status -->
+  <div class="rounded-2xl border-2 p-6"
+    [class.border-emerald-200]="result.isPublished" [class.bg-emerald-50]="result.isPublished"
+    [class.border-orange-200]="!result.isPublished" [class.bg-orange-50]="!result.isPublished">
+    <div class="flex items-start gap-4">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-white"
+        [class.bg-emerald-500]="result.isPublished" [class.bg-orange-400]="!result.isPublished">
+        @if (result.isPublished) { <svg lucideCheckCircle2 [size]="24"></svg> }
+        @else { <svg lucideAlertCircle [size]="24"></svg> }
+      </div>
+      <div class="flex-1">
+        <h3 class="font-bold text-lg" [class.text-emerald-800]="result.isPublished" [class.text-orange-800]="!result.isPublished">
+          {{ result.isPublished ? 'Published Study' : 'Not Published / Unverified' }}
+        </h3>
+        @if (result.isPublished && result.publishingReference) {
+          <p class="text-emerald-700 text-sm mt-1 leading-relaxed">{{ result.publishingReference }}</p>
+        }
+        @if (!result.isPublished) {
+          <p class="text-orange-700 text-sm mt-1">This document does not appear to be a peer-reviewed published study.</p>
+        }
+      </div>
+    </div>
+
+    @if (result.isPublished) {
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        @if (result.journalName) {
+          <div class="bg-white/70 rounded-xl px-4 py-3 flex items-start gap-2">
+            <svg lucideBookOpen [size]="16" class="text-emerald-600 mt-0.5 flex-shrink-0"></svg>
+            <div>
+              <p class="text-xs text-emerald-600 font-medium uppercase tracking-wide">Journal</p>
+              <p class="text-sm text-slate-700 font-medium mt-0.5">{{ result.journalName }}</p>
+            </div>
+          </div>
+        }
+        @if (result.publicationYear) {
+          <div class="bg-white/70 rounded-xl px-4 py-3 flex items-start gap-2">
+            <svg lucideCalendar [size]="16" class="text-emerald-600 mt-0.5 flex-shrink-0"></svg>
+            <div>
+              <p class="text-xs text-emerald-600 font-medium uppercase tracking-wide">Year</p>
+              <p class="text-sm text-slate-700 font-medium mt-0.5">{{ result.publicationYear }}</p>
+            </div>
+          </div>
+        }
+        @if (result.doi) {
+          <div class="bg-white/70 rounded-xl px-4 py-3 flex items-start gap-2">
+            <svg lucideHash [size]="16" class="text-emerald-600 mt-0.5 flex-shrink-0"></svg>
+            <div>
+              <p class="text-xs text-emerald-600 font-medium uppercase tracking-wide">DOI</p>
+              <a [href]="'https://doi.org/' + result.doi" target="_blank" rel="noopener noreferrer"
+                class="text-sm text-emerald-700 font-medium mt-0.5 flex items-center gap-1 hover:underline">
+                {{ result.doi }} <svg lucideExternalLink [size]="12"></svg>
+              </a>
+            </div>
+          </div>
+        }
+        @if (result.authors) {
+          <div class="bg-white/70 rounded-xl px-4 py-3 flex items-start gap-2 sm:col-span-3">
+            <svg lucideUsers [size]="16" class="text-emerald-600 mt-0.5 flex-shrink-0"></svg>
+            <div>
+              <p class="text-xs text-emerald-600 font-medium uppercase tracking-wide">Authors</p>
+              <p class="text-sm text-slate-700 mt-0.5">{{ result.authors }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- RegenLab Verdict -->
+  <div class="rounded-2xl border-2 p-6"
+    [class.border-blue-200]="result.inFavorOfRegenLab === true" [class.bg-blue-50]="result.inFavorOfRegenLab === true"
+    [class.border-red-200]="result.inFavorOfRegenLab === false" [class.bg-red-50]="result.inFavorOfRegenLab === false"
+    [class.border-slate-200]="result.inFavorOfRegenLab === null" [class.bg-slate-50]="result.inFavorOfRegenLab === null">
+    <div class="flex items-start gap-4">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-white"
+        [class.bg-blue-500]="result.inFavorOfRegenLab === true"
+        [class.bg-red-500]="result.inFavorOfRegenLab === false"
+        [class.bg-slate-400]="result.inFavorOfRegenLab === null">
+        @if (result.inFavorOfRegenLab === true) { <svg lucideThumbsUp [size]="24"></svg> }
+        @else if (result.inFavorOfRegenLab === false) { <svg lucideThumbsDown [size]="24"></svg> }
+        @else { <svg lucideMinus [size]="24"></svg> }
+      </div>
+      <div class="flex-1">
+        <h3 class="font-bold text-lg"
+          [class.text-blue-800]="result.inFavorOfRegenLab === true"
+          [class.text-red-800]="result.inFavorOfRegenLab === false"
+          [class.text-slate-700]="result.inFavorOfRegenLab === null">
+          {{ result.inFavorOfRegenLab === true
+            ? 'In Favor of RegenLab / RegenPRP'
+            : result.inFavorOfRegenLab === false
+            ? 'Not in Favor of RegenLab / RegenPRP'
+            : 'Not Related to RegenLab / RegenPRP' }}
+        </h3>
+        @if (result.inFavorOfRegenLab === true && result.favorReason) {
+          <p class="text-blue-700 text-sm mt-1 leading-relaxed">{{ result.favorReason }}</p>
+        }
+        @if (result.inFavorOfRegenLab === false && result.againstReason) {
+          <p class="text-red-700 text-sm mt-1 leading-relaxed">{{ result.againstReason }}</p>
+        }
+        @if (result.inFavorOfRegenLab === null) {
+          <p class="text-slate-600 text-sm mt-1">This study does not specifically evaluate RegenLab or RegenPRP products.</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  @if (result.summary) {
+    <div>
+      <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2 text-emerald-600">
+        <svg lucideFlaskConical [size]="18"></svg>
+        <span class="text-slate-800">Study Summary</span>
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="rounded-2xl border border-purple-200 bg-purple-50 p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-purple-600 bg-purple-100"><svg lucideStethoscope [size]="18"></svg></span>
+            <p class="text-xs font-bold uppercase tracking-wider text-purple-700">Pathology / Indication</p>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">{{ result.summary.pathology || 'Not specified' }}</p>
+        </div>
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-amber-600 bg-amber-100"><svg lucidePackage [size]="18"></svg></span>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Product Used</p>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">{{ result.summary.productUsed || 'Not specified' }}</p>
+        </div>
+        <div class="rounded-2xl border border-teal-200 bg-teal-50 p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-teal-600 bg-teal-100"><svg lucideFlaskConical [size]="18"></svg></span>
+            <p class="text-xs font-bold uppercase tracking-wider text-teal-700">Protocol</p>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">{{ result.summary.protocol || 'Not specified' }}</p>
+        </div>
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50 p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-indigo-600 bg-indigo-100"><svg lucideTrendingUp [size]="18"></svg></span>
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Results</p>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">{{ result.summary.results || 'Not specified' }}</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Why -> Evidence -> Impact -> Take Home -->
+  @if (result.whyEvidenceImpact) {
+    <div class="rounded-2xl border border-violet-200 bg-violet-50 overflow-hidden">
+      <div class="px-5 py-4 bg-violet-600 flex items-center gap-3">
+        <svg lucideLightbulb [size]="18" class="text-white"></svg>
+        <span class="font-bold text-white text-sm uppercase tracking-wider">Why → Evidence → Impact → Take Home</span>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-white rounded-xl border border-slate-100 p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 bg-violet-600 text-white">1</span>
+            <p class="text-xs font-bold uppercase tracking-wider text-violet-800">Pourquoi cette étude est importante ?</p>
+          </div>
+          <p class="text-slate-700 text-sm leading-relaxed">{{ result.whyEvidenceImpact.whyImportant }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-100 p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 bg-violet-600 text-white">2</span>
+            <p class="text-xs font-bold uppercase tracking-wider text-violet-800">Quelle est la preuve ?</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-1">
+            @for (item of designItems; track item.k) {
+              <div class="bg-white rounded-xl p-3 border border-violet-100">
+                <p class="text-xs text-violet-500 font-semibold uppercase tracking-wide">{{ item.k }}</p>
+                <p class="text-sm text-slate-700 mt-0.5 font-medium">{{ item.v || '—' }}</p>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-100 p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 bg-violet-600 text-white">3</span>
+            <p class="text-xs font-bold uppercase tracking-wider text-violet-800">Résultats clés</p>
+          </div>
+          <ul class="space-y-1.5 mt-1">
+            @for (f of result.whyEvidenceImpact.keyFindings; track f) {
+              <li class="flex items-start gap-2 text-sm text-slate-700">
+                <svg lucideChevronRight [size]="14" class="text-violet-500 mt-0.5 flex-shrink-0"></svg>
+                {{ f }}
+              </li>
+            }
+          </ul>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-100 p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 bg-violet-600 text-white">4</span>
+            <p class="text-xs font-bold uppercase tracking-wider text-violet-800">Impact clinique</p>
+          </div>
+          <p class="text-slate-700 text-sm leading-relaxed">{{ result.whyEvidenceImpact.clinicalImpact }}</p>
+        </div>
+        <div class="bg-violet-600 rounded-xl px-4 py-3 flex items-start gap-3">
+          <svg lucideMessageSquareQuote [size]="18" class="text-white flex-shrink-0 mt-0.5"></svg>
+          <p class="text-white text-sm font-semibold italic leading-relaxed">"{{ result.whyEvidenceImpact.takeHomeMessage }}"</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Pain -> Evidence -> Solution -> Benefit -->
+  @if (result.painEvidenceSolution) {
+    <div class="rounded-2xl border border-rose-200 bg-rose-50 overflow-hidden">
+      <div class="px-5 py-4 bg-rose-600 flex items-center gap-3">
+        <svg lucideHeartPulse [size]="18" class="text-white"></svg>
+        <span class="font-bold text-white text-sm uppercase tracking-wider">Pain → Evidence → Solution → Benefit</span>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        @for (item of painItems; track item.label) {
+          <div class="rounded-xl border p-4 bg-white">
+            <div class="flex items-center gap-2 mb-2 text-xs font-bold uppercase tracking-wider" [class]="item.labelClass">
+              @switch (item.icon) {
+                @case ('heart') { <svg lucideHeartPulse [size]="16"></svg> }
+                @case ('microscope') { <svg lucideMicroscope [size]="16"></svg> }
+                @case ('zap') { <svg lucideZap [size]="16"></svg> }
+                @case ('trending') { <svg lucideTrendingUp [size]="16"></svg> }
+              }
+              {{ item.label }}
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">{{ item.value || '—' }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- So What? -->
+  @if (result.soWhat) {
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 overflow-hidden">
+      <div class="px-5 py-4 bg-amber-500 flex items-center gap-3">
+        <svg lucideTarget [size]="18" class="text-white"></svg>
+        <span class="font-bold text-white text-sm uppercase tracking-wider">The "So What?" Model</span>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl border border-amber-200 p-4">
+          <p class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-2">Study Result</p>
+          <p class="text-sm text-slate-700 leading-relaxed font-medium">{{ result.soWhat.studyResult }}</p>
+        </div>
+        <div class="bg-amber-500 rounded-xl p-4">
+          <p class="text-xs font-bold text-amber-100 uppercase tracking-wider mb-2">So What?</p>
+          <p class="text-sm text-white leading-relaxed font-medium">{{ result.soWhat.soWhat }}</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Impacting Scientific Communication -->
+  @if (result.impactingCommunication) {
+    <div class="rounded-2xl border border-sky-200 bg-sky-50 overflow-hidden">
+      <div class="px-5 py-4 bg-sky-700 flex items-center gap-3">
+        <svg lucidePresentation [size]="18" class="text-white"></svg>
+        <span class="font-bold text-white text-sm uppercase tracking-wider">Impacting Scientific Communication</span>
+      </div>
+      <div class="p-5 space-y-3">
+        @for (item of impactingItems; track item.label) {
+          <div class="bg-white rounded-xl border border-sky-100 p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center flex-shrink-0">
+              @switch (item.icon) {
+                @case ('lightbulb') { <svg lucideLightbulb [size]="15"></svg> }
+                @case ('microscope') { <svg lucideMicroscope [size]="15"></svg> }
+                @case ('trending') { <svg lucideTrendingUp [size]="15"></svg> }
+                @case ('stethoscope') { <svg lucideStethoscope [size]="15"></svg> }
+                @case ('target') { <svg lucideTarget [size]="15"></svg> }
+              }
+            </span>
+            <div>
+              <p class="text-xs font-bold text-sky-600 uppercase tracking-wider mb-1">{{ item.label }}</p>
+              <p class="text-sm text-slate-700 leading-relaxed">{{ item.value || '—' }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Video Upload Section -->
+  <div class="rounded-2xl border border-slate-200 bg-white p-5">
+    <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+      <span class="text-rose-600">🎥</span>
+      <span>Video Summary</span>
+    </h3>
+
+    @if (videoUrl()) {
+      <div class="space-y-3">
+        <video [src]="videoUrl()" controls class="w-full rounded-lg max-h-64 object-cover" preload="metadata"></video>
+        <p class="text-xs text-slate-500">Video uploaded successfully</p>
+      </div>
+    } @else {
+      <div class="space-y-3">
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-rose-400 hover:bg-rose-50/30 transition-colors">
+          <input type="file" accept="video/*" (change)="onVideoSelected($event)" [disabled]="uploading()" class="hidden" id="video-upload" />
+          <label for="video-upload" class="cursor-pointer flex flex-col items-center gap-2">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+              @if (uploading()) { <span class="animate-spin">⏳</span> } @else { <span class="text-xl">🎥</span> }
+            </div>
+            <span class="text-sm font-medium text-slate-700">
+              {{ uploading() ? 'Uploading...' : 'Click to upload video summary' }}
+            </span>
+            <span class="text-xs text-slate-400">MP4, WebM, MOV up to 100MB</span>
+          </label>
+        </div>
+      </div>
+    }
+  </div>
+</div>

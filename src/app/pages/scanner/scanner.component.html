@@ -1,0 +1,156 @@
+<div class="min-h-screen bg-slate-50">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-sm">
+          <svg lucideFileSearch [size]="20" class="text-white"></svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">StudyScan</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Scientific Study Analyzer</p>
+        </div>
+      </div>
+      <nav class="flex items-center gap-2">
+        <a routerLink="/" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-sm">
+          <svg lucideScanLine [size]="14"></svg>
+          Scanner
+        </a>
+        <a routerLink="/anatomy" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors">
+          🦴 3D Anatomy
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex gap-8 items-start">
+      <!-- Sidebar -->
+      <aside class="w-72 flex-shrink-0 hidden lg:block">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100">
+            <div class="flex items-center gap-2 text-slate-700">
+              <svg lucideHistory [size]="16"></svg>
+              <span class="font-semibold text-sm">Analysis History</span>
+              @if (history().length > 0) {
+                <span class="ml-auto bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full">
+                  {{ history().length }}
+                </span>
+              }
+            </div>
+          </div>
+          <div class="p-3 max-h-[calc(100vh-200px)] overflow-y-auto">
+            @if (loadingHistory()) {
+              <div class="space-y-2 p-2">
+                @for (i of skeletons; track i) {
+                  <div class="h-20 rounded-xl shimmer"></div>
+                }
+              </div>
+            } @else {
+              <app-history-list
+                [items]="history()"
+                [selectedId]="currentResult()?.id"
+                (select)="onSelectHistory($event)"
+                (delete)="onDelete($event)"
+              ></app-history-list>
+            }
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 min-w-0">
+        <!-- Mobile tabs -->
+        <div class="flex gap-2 mb-6 lg:hidden">
+          <button (click)="activeTab.set('analyze')"
+            class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all"
+            [class.bg-emerald-500]="activeTab() === 'analyze'" [class.text-white]="activeTab() === 'analyze'" [class.shadow-sm]="activeTab() === 'analyze'"
+            [class.bg-white]="activeTab() !== 'analyze'" [class.text-slate-600]="activeTab() !== 'analyze'" [class.border]="activeTab() !== 'analyze'" [class.border-slate-200]="activeTab() !== 'analyze'">
+            Analyze
+          </button>
+          <button (click)="activeTab.set('history')"
+            class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all"
+            [class.bg-emerald-500]="activeTab() === 'history'" [class.text-white]="activeTab() === 'history'" [class.shadow-sm]="activeTab() === 'history'"
+            [class.bg-white]="activeTab() !== 'history'" [class.text-slate-600]="activeTab() !== 'history'" [class.border]="activeTab() !== 'history'" [class.border-slate-200]="activeTab() !== 'history'">
+            History ({{ history().length }})
+          </button>
+        </div>
+
+        <!-- Mobile history tab -->
+        @if (activeTab() === 'history') {
+          <div class="lg:hidden bg-white rounded-2xl border border-slate-200 p-4">
+            <app-history-list
+              [items]="history()"
+              [selectedId]="currentResult()?.id"
+              (select)="onSelectHistory($event)"
+              (delete)="onDelete($event)"
+            ></app-history-list>
+          </div>
+        }
+
+        <!-- Analyze tab -->
+        <div [class.hidden]="activeTab() === 'history'" [class.lg:block]="activeTab() === 'history'">
+          @if (view() === 'upload') {
+            <div>
+              <!-- Hero -->
+              <div class="text-center mb-8">
+                <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 text-sm font-semibold px-4 py-2 rounded-full mb-4">
+                  <svg lucideFlaskConical [size]="16"></svg>
+                  RegenLab Clinical Evidence Scanner
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-3">Scan Any Scientific Study</h2>
+                <p class="text-slate-500 text-base max-w-xl mx-auto leading-relaxed">
+                  Upload a PDF or image of a study. Our system will check if it's published,
+                  identify the publishing reference, and evaluate its stance on RegenLab &amp; RegenPRP.
+                </p>
+              </div>
+              <app-upload-zone (analysisComplete)="onAnalysisComplete($event)"></app-upload-zone>
+
+              <!-- Feature pills -->
+              <div class="flex flex-wrap justify-center gap-3 mt-8">
+                @for (f of featurePills; track f) {
+                  <span class="text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-full">{{ f }}</span>
+                }
+              </div>
+            </div>
+          } @else {
+            <div>
+              <!-- Result header -->
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <h2 class="text-xl font-bold text-slate-800">Analysis Result</h2>
+                  @if (currentResult()) {
+                    <p class="text-sm text-slate-500 mt-0.5 truncate max-w-md">{{ currentResult()?.fileName }}</p>
+                  }
+                </div>
+                <div class="flex items-center gap-2">
+                  @if (saving()) {
+                    <span class="text-xs text-slate-400 bg-slate-100 px-3 py-1.5 rounded-full animate-pulse">Saving...</span>
+                  }
+                  <button (click)="onNewAnalysis()"
+                    class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm">
+                    <svg lucidePlus [size]="16"></svg>
+                    New Analysis
+                  </button>
+                </div>
+              </div>
+
+              <!-- File preview link -->
+              @if (currentResult()?.fileUrl) {
+                <a [href]="currentResult()?.fileUrl" target="_blank" rel="noopener noreferrer"
+                  class="flex items-center gap-2 text-sm text-slate-500 hover:text-emerald-600 bg-white border border-slate-200 rounded-xl px-4 py-2.5 mb-5 transition-colors w-fit">
+                  <svg lucideFileSearch [size]="16"></svg>
+                  View original document
+                </a>
+              }
+
+              @if (currentResult()) {
+                <app-result-card [result]="currentResult()!"></app-result-card>
+              }
+            </div>
+          }
+        </div>
+      </main>
+    </div>
+  </div>
+</div>

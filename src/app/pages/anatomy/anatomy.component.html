@@ -1,0 +1,218 @@
+<div class="anatomy-page">
+  <!-- Shared header -->
+  <header class="anatomy-header">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="logo-badge">
+        <svg lucideFileSearch [size]="18" color="#fff"></svg>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#1e293b">StudyScan</div>
+        <div style="font-size:11px;color:#94a3b8">Scientific Study Analyzer</div>
+      </div>
+    </div>
+
+    <nav style="display:flex;gap:4px">
+      <a routerLink="/" class="nav-link">
+        <svg lucideScanLine [size]="15"></svg>
+        Scanner
+      </a>
+      <a routerLink="/anatomy" class="nav-link nav-link-active">🦴 3D Anatomy</a>
+    </nav>
+  </header>
+
+  <!-- Full-screen 3D viewer -->
+  <div class="viewer-wrap">
+    <div #host class="viewer-host"></div>
+
+    @if (loading()) {
+      <div class="viewer-loading">Loading 3D model…</div>
+    }
+
+    <!-- Info label -->
+    @if (infoName()) {
+      <div class="info-label">
+        <div style="font-size:20px;font-weight:600;color:#fff">{{ infoMeta().label }}</div>
+        <div style="font-size:14px;opacity:.9;margin-top:2px" [style.color]="typeColors[infoMeta().type] || '#fff'">
+          {{ infoMeta().type }}
+        </div>
+      </div>
+    }
+
+    <!-- Control rail -->
+    <div class="control-rail">
+      <button class="rail-btn" title="Reset view" (click)="home()">⌂</button>
+      <button class="rail-btn" title="Auto-rotate" [class.active]="autoRotate()" (click)="toggleRotate()">↻</button>
+      <button class="rail-btn" title="X-ray" [class.active]="xray()" (click)="toggleXray()">◍</button>
+      <button class="rail-btn" title="Zoom in" (click)="zoom(0.85)">＋</button>
+      <button class="rail-btn" title="Zoom out" (click)="zoom(1.18)">－</button>
+      <button class="rail-btn" title="Rotate left" (click)="rotate(-0.25)">↺</button>
+      <button class="rail-btn" title="Rotate right" (click)="rotate(0.25)">↻</button>
+    </div>
+
+    <!-- Attribution -->
+    <a href="https://anatomytool.org/open3dmodel" target="_blank" rel="noreferrer" class="attribution">
+      3D model: LUMC "Open 3D Man" (lower limb) · CC-licensed
+    </a>
+
+    <!-- Structure buttons -->
+    <div class="structure-bar">
+      @for (b of structureButtons; track b.name) {
+        <button
+          class="structure-btn"
+          [style.background]="selected() === b.name ? '#43e35b' : (typeColors[b.type] || '#ccc')"
+          (click)="selectStructure(b.name)"
+          (mouseenter)="hoverStructure(b.name)"
+          (mouseleave)="hoverStructure(null)"
+        >{{ b.label }}</button>
+      }
+    </div>
+
+    <!-- Knee marker (position updated each frame) -->
+    <div #marker class="knee-marker-wrap">
+      <div class="knee-line" [class.active]="kneeMode()"></div>
+      <div class="knee-dot" [class.active]="kneeMode()"></div>
+      <button class="knee-btn" [class.active]="kneeMode()" (click)="zoomToKnee()">🦴 Knee Joint</button>
+    </div>
+
+    <!-- Knee popup (position updated each frame) -->
+    @if (kneePopup()) {
+      <div #popup class="kp-wrap">
+        <div class="kp-connector"></div>
+        <div class="kp-card kp-visible">
+          <!-- Header -->
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
+            <div>
+              <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#00e5ff;font-weight:700;margin-bottom:3px">
+                StudyScan · Anatomy Focus
+              </div>
+              <div style="font-size:18px;font-weight:800;line-height:1.1">Knee Joint</div>
+              <div style="margin-top:3px;font-size:11px;color:rgba(255,255,255,.45)">Articulatio genus</div>
+            </div>
+            <button class="kp-close" (click)="closeKneeMode()">✕</button>
+          </div>
+
+          <!-- Tabs -->
+          <div style="display:flex;gap:4px;margin-bottom:12px">
+            <button class="kp-tab" [class.active]="popupTab() === 'anatomy'" (click)="popupTab.set('anatomy')">🦴 Anatomy</button>
+            <button class="kp-tab" [class.active]="popupTab() === 'study'" (click)="popupTab.set('study')">📄 Latest Study</button>
+          </div>
+
+          <div style="height:1px;background:rgba(255,255,255,.07);margin-bottom:12px"></div>
+
+          <!-- Anatomy tab -->
+          @if (popupTab() === 'anatomy') {
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="kp-section" style="border-left:2px solid #cdb98f">
+                <span class="kp-ico">🦴</span>
+                <div><div class="kp-sec-title" style="color:#cdb98f">Bones</div><div class="kp-sec-text">Formed by the distal femur, proximal tibia, and patella. The patella glides in the femoral trochlear groove during flexion and extension.</div></div>
+              </div>
+              <div class="kp-section" style="border-left:2px solid #bcd07e">
+                <span class="kp-ico">🔗</span>
+                <div><div class="kp-sec-title" style="color:#bcd07e">Ligaments</div><div class="kp-sec-text">ACL, PCL, MCL and LCL stabilise the joint, preventing abnormal translation and rotation under load.</div></div>
+              </div>
+              <div class="kp-section" style="border-left:2px solid #9ad0c0">
+                <span class="kp-ico">🩻</span>
+                <div><div class="kp-sec-title" style="color:#9ad0c0">Menisci</div><div class="kp-sec-text">C-shaped fibrocartilage pads that absorb shock and improve congruency between the femoral condyles and the tibial plateau.</div></div>
+              </div>
+              <div class="kp-section" style="border-left:2px solid #7aa0e8">
+                <span class="kp-ico">💧</span>
+                <div><div class="kp-sec-title" style="color:#7aa0e8">Synovial joint</div><div class="kp-sec-text">The largest synovial joint in the body — synovial fluid lubricates and nourishes the articular cartilage.</div></div>
+              </div>
+              <div class="kp-section" style="border-left:2px solid #e0857a">
+                <span class="kp-ico">📐</span>
+                <div><div class="kp-sec-title" style="color:#e0857a">Range of motion</div><div class="kp-sec-text">Flexion 0–135°, full extension (close-packed / most stable), and slight axial rotation when flexed.</div></div>
+              </div>
+            </div>
+          }
+
+          <!-- Latest study tab -->
+          @if (popupTab() === 'study') {
+            <div>
+              @if (loadingStudy()) {
+                <div style="text-align:center;padding:20px 0;color:rgba(255,255,255,.4);font-size:12px">Loading latest study…</div>
+              } @else if (!latestStudy()) {
+                <div style="text-align:center;padding:20px 0;color:rgba(255,255,255,.4);font-size:12px">
+                  No studies analyzed yet.<br />
+                  <span style="color:#00e5ff">Upload a study in the Scanner tab.</span>
+                </div>
+              } @else {
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <div style="background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px">
+                    <div style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:4px">Latest analyzed study</div>
+                    <div style="font-size:12px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:6px">{{ latestStudy()!.fileName }}</div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <span class="kp-tag"
+                        [style.background]="latestStudy()!.isPublished ? 'rgba(67,227,91,.15)' : 'rgba(255,255,255,.08)'"
+                        [style.color]="latestStudy()!.isPublished ? '#43e35b' : 'rgba(255,255,255,.5)'">
+                        {{ latestStudy()!.isPublished ? '✓ Published' : '○ Unpublished' }}
+                      </span>
+                      <span class="kp-tag" [style.background]="verdictColor + '20'" [style.color]="verdictColor">{{ verdictLabel }}</span>
+                    </div>
+                  </div>
+
+                  @if (latestStudy()!.publishingReference) {
+                    <div style="background:rgba(0,229,255,.05);border-radius:8px;padding:8px 10px;border-left:2px solid rgba(0,229,255,.4)">
+                      <div class="kp-lbl" style="color:#00e5ff">Reference</div>
+                      <div style="font-size:11px;color:rgba(255,255,255,.75);line-height:1.5">{{ latestStudy()!.publishingReference }}</div>
+                    </div>
+                  }
+
+                  @if (latestStudy()!.whyEvidenceImpact?.takeHomeMessage) {
+                    <div style="background:rgba(139,92,246,.12);border-radius:8px;padding:8px 10px;border-left:2px solid rgba(139,92,246,.5)">
+                      <div class="kp-lbl" style="color:#a78bfa">Take Home</div>
+                      <div style="font-size:11px;color:rgba(255,255,255,.8);line-height:1.5;font-style:italic">"{{ latestStudy()!.whyEvidenceImpact!.takeHomeMessage }}"</div>
+                    </div>
+                  }
+
+                  @if (latestStudy()!.whyEvidenceImpact?.keyFindings?.length) {
+                    <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:8px 10px">
+                      <div class="kp-lbl" style="color:#00e5ff;margin-bottom:6px">Key Findings</div>
+                      @for (f of latestStudy()!.whyEvidenceImpact!.keyFindings.slice(0, 3); track f) {
+                        <div style="display:flex;gap:6px;margin-bottom:4px;align-items:flex-start">
+                          <span style="color:#43e35b;font-size:10px;margin-top:1px;flex-shrink:0">›</span>
+                          <span style="font-size:11px;color:rgba(255,255,255,.75);line-height:1.45">{{ f }}</span>
+                        </div>
+                      }
+                    </div>
+                  }
+
+                  @if (latestStudy()!.soWhat?.soWhat) {
+                    <div style="background:rgba(251,191,36,.08);border-radius:8px;padding:8px 10px;border-left:2px solid rgba(251,191,36,.4)">
+                      <div class="kp-lbl" style="color:#fbbf24">So What?</div>
+                      <div style="font-size:11px;color:rgba(255,255,255,.75);line-height:1.5">{{ latestStudy()!.soWhat!.soWhat }}</div>
+                    </div>
+                  }
+
+                  <div style="background:rgba(0,0,0,.3);border-radius:8px;padding:12px;border:1px solid rgba(0,229,255,.15)">
+                    <div class="kp-lbl" style="color:#00e5ff;margin-bottom:8px">Video Summary</div>
+                    @if (latestStudy()!.videoUrl) {
+                      <video [src]="latestStudy()!.videoUrl" controls style="width:100%;border-radius:6px;max-height:140px" preload="metadata"></video>
+                    } @else {
+                      <div style="aspect-ratio:16/9;background:linear-gradient(135deg,rgba(20,26,54,.9),rgba(10,14,30,.9));border-radius:6px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+                        <div style="width:48px;height:48px;border-radius:50%;background:rgba(0,229,255,.15);display:flex;align-items:center;justify-content:center">
+                          <span style="font-size:20px;margin-left:3px">▶</span>
+                        </div>
+                        <div style="font-size:11px;color:rgba(255,255,255,.5)">No video uploaded yet</div>
+                      </div>
+                    }
+                  </div>
+
+                  @if (latestStudy()!.summary?.protocol) {
+                    <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:8px 10px">
+                      <div class="kp-lbl" style="color:rgba(255,255,255,.4)">Protocol</div>
+                      <div style="font-size:11px;color:rgba(255,255,255,.7);line-height:1.5">{{ latestStudy()!.summary!.protocol }}</div>
+                    </div>
+                  }
+
+                  <div style="text-align:right;font-size:10px;color:rgba(255,255,255,.2);margin-top:2px">{{ formatDate(latestStudy()!.createdAt) }}</div>
+                </div>
+              }
+            </div>
+          }
+
+          <div style="margin-top:12px;font-size:10px;color:rgba(255,255,255,.25);text-align:right">click ✕ to close</div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
